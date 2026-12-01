@@ -90,215 +90,374 @@
     </defs>
   </svg><div id="vis-container">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Asap:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Asap:wght@400;500;600;700&display=swap');
 *{box-sizing:border-box;margin:0;padding:0}
-body,h1,h2,h3,p,span,div,button,input,select{font-family:'Asap',sans-serif}
-:root{--c1:#3ECDC5;--c2:#004A4F;--bg:#FBF7F3;--txt:#4D4D4D;--card:#fff;--border:#e0d9d2;--muted:#888}
+body{background:#FBF7F3;color:#4D4D4D;font-size:13px;font-family:'Asap',sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:1rem}
+h1{font-size:1.25rem;font-weight:700;color:#004A4F;margin-bottom:.15rem;font-family:'Asap',sans-serif}
+.sub{font-size:12px;color:#aaa;margin-bottom:1.1rem;font-family:'Asap',sans-serif}
+
+.filter-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:.7rem;align-items:center}
+
+/* Boutons vue + période : chips bien espacées */
+.chip-group{display:flex;gap:6px;flex-wrap:nowrap}
+.chip{padding:7px 15px;border-radius:20px;font-size:13px;font-weight:500;font-family:'Asap',sans-serif;border:1.5px solid #e0d9d2;background:#fff;color:#4D4D4D;cursor:pointer;transition:all .15s;white-space:nowrap;line-height:1.4}
+.chip.active{background:#004A4F;color:#fff;border-color:#004A4F}
+.chip.active-teal{background:#3ECDC5;color:#fff;border-color:#3ECDC5}
+
+/* Séparateur vertical entre groupes */
+.sep{width:1px;background:#e0d9d2;height:36px;flex-shrink:0;align-self:center}
+
+/* Select mois */
+.month-wrap{position:relative;display:inline-flex;align-items:center}
+.month-wrap select{
+  appearance:none;-webkit-appearance:none;
+  padding:7px 32px 7px 14px;
+  border:1.5px solid #e0d9d2;
+  border-radius:20px;
+  background:#fff;
+  font-size:13px;font-weight:500;
+  color:#4D4D4D;
+  font-family:'Asap',sans-serif;
+  cursor:pointer;outline:none;
+  min-width:160px;
+  line-height:1.4;
+  transition:all .15s
+}
+.month-wrap select:hover{border-color:#ccc}
+.month-wrap select.has-value{border-color:#3ECDC5;background:#F0FAFA;color:#004A4F}
+.month-wrap::after{content:'▾';position:absolute;right:12px;font-size:12px;color:#888;pointer-events:none}
+
+/* Tags */
+#tagBar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.8rem}
+.tag-pill{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:500;font-family:'Asap',sans-serif;border:1.5px solid #e0d9d2;background:#fff;color:#666;cursor:pointer;transition:all .15s;line-height:1.4}
+.tag-pill:hover{border-color:#ccc}
+
+/* Cards */
+.card{background:#fff;border-radius:12px;border:.5px solid #e0d9d2;margin-bottom:.75rem;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.card.highlight{border-left:4px solid #3ECDC5}
+.card.past{opacity:.55}
+.card.today{border-left:4px solid #004A4F;background:#F0FAFA}
+.card-top{padding:14px 16px 11px}
+.card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}
+.card-title{font-size:14px;font-weight:600;color:#004A4F;line-height:1.3;font-family:'Asap',sans-serif}
+.card-date{font-size:12px;color:#aaa;white-space:nowrap;flex-shrink:0;font-family:'Asap',sans-serif}
+.card-sub{font-size:12px;color:#3ECDC5;margin-bottom:5px;font-family:'Asap',sans-serif}
+.card-loc{font-size:12px;color:#aaa;margin-bottom:6px;font-family:'Asap',sans-serif}
+.tags-row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.etag{font-size:11px;padding:2px 8px;border-radius:20px;background:#F0F0F0;color:#666;font-family:'Asap',sans-serif}
+.badge-unconf{font-size:11px;padding:2px 8px;border-radius:20px;background:#FFF3E0;color:#E65100;font-family:'Asap',sans-serif}
+.badge-today{font-size:11px;padding:2px 8px;border-radius:20px;background:#E0F7FA;color:#00695C;font-family:'Asap',sans-serif}
+.prog{margin:5px 0;padding-left:14px}
+.prog li{font-size:12px;color:#666;margin-bottom:2px;list-style:disc;font-family:'Asap',sans-serif}
+.card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.btn{font-size:12px;padding:5px 12px;border-radius:8px;border:1px solid #e0d9d2;background:#fff;color:#4D4D4D;cursor:pointer;text-decoration:none;font-family:'Asap',sans-serif;display:inline-flex;align-items:center;gap:4px;transition:background .15s;line-height:1.5}
+.btn:hover{background:#f5f0ea}
+.btn-primary{background:#004A4F;color:#fff;border-color:#004A4F}
+.btn-primary:hover{background:#003840}
+.btn-map{color:#004A4F;border-color:#3ECDC5}
+.btn-map:hover{background:#F0FAFA}
+.accroche{background:#F0FAFA;border-top:.5px solid #e0d9d2;padding:11px 16px;display:flex;align-items:flex-start;gap:10px}
+.accroche-icon{font-size:1rem;flex-shrink:0;margin-top:1px}
+.accroche-label{font-size:10px;font-weight:700;color:#3ECDC5;letter-spacing:.05em;margin-bottom:2px;font-family:'Asap',sans-serif}
+.accroche-txt{font-size:12px;color:#4D4D4D;line-height:1.5;font-family:'Asap',sans-serif}
+.empty{text-align:center;padding:2rem;color:#bbb;font-size:13px;font-family:'Asap',sans-serif}
+
+/* Carte */
+#mapView{display:none}
+.map-legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:.5rem}
+.map-legend span{font-size:12px;color:#666;display:flex;align-items:center;gap:5px;font-family:'Asap',sans-serif}
+#mapWrap{position:relative;border-radius:10px;border:.5px solid #e0d9d2;overflow:hidden}
+#mapTooltip{position:absolute;background:#fff;border:.5px solid #e0d9d2;border-radius:10px;padding:10px 12px;pointer-events:none;display:none;z-index:99;min-width:180px;max-width:240px;box-shadow:0 4px 20px rgba(0,0,0,.12)}
+.tt-title{font-size:13px;font-weight:600;color:#004A4F;margin-bottom:2px;font-family:'Asap',sans-serif}
+.tt-sub{font-size:11px;color:#3ECDC5;margin-bottom:4px;font-family:'Asap',sans-serif}
+.tt-info{font-size:11px;color:#888;margin-bottom:1px;font-family:'Asap',sans-serif}
+#mapDots{position:absolute;inset:0;pointer-events:none}
 </style>
-<h2 class="sr-only">Calendrier interactif des événements vélo 2026-2027</h2>
-<div style="background:#FBF7F3;padding:1rem 0.75rem;min-height:400px;color:#4D4D4D;font-family:'Asap',sans-serif">
 
-<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:1rem">
-  <input id="q" type="text" placeholder="Rechercher un événement…" style="flex:1;min-width:160px;padding:7px 12px;border:1px solid #e0d9d2;border-radius:8px;font-family:'Asap',sans-serif;font-size:14px;background:#fff;color:#4D4D4D">
-  <select id="tagSel" style="padding:7px 10px;border:1px solid #e0d9d2;border-radius:8px;font-family:'Asap',sans-serif;font-size:14px;background:#fff;color:#4D4D4D">
-    <option value="">Tous les tags</option>
-  </select>
-  <div style="display:flex;border:1px solid #e0d9d2;border-radius:8px;overflow:hidden">
-    <button id="btnAV" onclick="setView('upcoming')" style="padding:7px 12px;font-family:'Asap',sans-serif;font-size:13px;border:none;cursor:pointer;background:#004A4F;color:#fff">À venir</button>
-    <button id="btnALL" onclick="setView('all')" style="padding:7px 12px;font-family:'Asap',sans-serif;font-size:13px;border:none;cursor:pointer;background:#fff;color:#4D4D4D">Tous</button>
-    <button id="btnPAST" onclick="setView('past')" style="padding:7px 12px;font-family:'Asap',sans-serif;font-size:13px;border:none;cursor:pointer;background:#fff;color:#4D4D4D">Passés</button>
+<div class="wrap">
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Agenda vélo 2026–2027 — Calendrier interactif 2R Aventure</h2>
+<h1>Agenda vélo 2026–2027</h1>
+<div class="sub">Événements sélectionnés par 2R Aventure · Hauts-de-France &amp; au-delà</div>
+
+<!-- Ligne filtres -->
+<div class="filter-row">
+  <!-- Vue -->
+  <div class="chip-group" id="segView">
+    <button class="chip active" onclick="setMainView('list')">📋 Liste</button>
+    <button class="chip" onclick="setMainView('map')">🗺 Carte</button>
+  </div>
+  <div class="sep"></div>
+  <!-- Période -->
+  <div class="chip-group" id="segTime">
+    <button class="chip active" onclick="setTime('upcoming')">À venir</button>
+    <button class="chip" onclick="setTime('all')">Tous</button>
+    <button class="chip" onclick="setTime('past')">Passés</button>
+  </div>
+  <div class="sep"></div>
+  <!-- Mois -->
+  <div class="month-wrap">
+    <select id="monthSel" onchange="setMonth(this.value)" aria-label="Filtrer par mois">
+      <option value="">Tous les mois</option>
+    </select>
   </div>
 </div>
 
-<div id="list"></div>
+<!-- Tags -->
+<div id="tagBar"></div>
 
-<div id="modal" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.45);z-index:999;align-items:flex-start;justify-content:center;padding:1rem">
-  <div style="background:#fff;border-radius:16px;padding:1.5rem;max-width:520px;width:100%;margin-top:1rem;position:relative;max-height:80vh;overflow-y:auto">
-    <button onclick="closeModal()" style="position:absolute;top:12px;right:12px;background:none;border:none;font-size:20px;cursor:pointer;color:#888">✕</button>
-    <div id="mBody"></div>
+<!-- Vue carte -->
+<div id="mapView">
+  <div class="map-legend">
+    <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#3ECDC5"></circle></svg>Hauts-de-France</span>
+    <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#004A4F"></circle></svg>France</span>
+    <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#7B61FF"></circle></svg>International</span>
+    <span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#bbb"></circle></svg>À confirmer</span>
+  </div>
+  <div id="mapWrap">
+    <svg id="mapsvg" viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;background:#D6E8F5">
+      <path d="M180,195 L195,175 L210,165 L230,160 L255,158 L275,150 L290,145 L305,150 L318,158 L325,170 L322,185 L315,198 L310,215 L318,228 L315,240 L305,250 L295,260 L285,268 L270,275 L255,278 L238,280 L220,275 L205,265 L195,252 L185,238 L178,220 Z" fill="#C8DCBC" stroke="#fff" stroke-width="1.5"></path>
+      <path d="M178,220 L165,225 L150,230 L140,222 L145,210 L158,205 L170,208 Z" fill="#C8DCBC" stroke="#fff" stroke-width="1.5"></path>
+      <path d="M318,268 L325,265 L330,275 L325,285 L318,282 Z" fill="#C8DCBC" stroke="#fff" stroke-width="1.5"></path>
+      <path d="M210,165 L225,158 L248,154 L262,152 L275,150 L275,142 L260,135 L240,133 L218,138 L205,148 L204,158 Z" fill="#D4D4E8" stroke="#fff" stroke-width="1.5"></path>
+      <path d="M218,138 L240,133 L252,128 L258,120 L248,115 L232,118 L218,128 Z" fill="#D4D4E8" stroke="#fff" stroke-width="1.5"></path>
+      <path d="M262,152 L275,142 L292,135 L310,130 L325,132 L335,145 L338,162 L330,175 L318,185 L305,185 L290,180 L278,170 Z" fill="#D4D4E8" stroke="#fff" stroke-width="1.5"></path>
+      <path d="M278,210 L292,205 L305,208 L310,220 L300,228 L285,225 Z" fill="#D4D4E8" stroke="#fff" stroke-width="1.5"></path>
+      <path d="M285,225 L300,228 L315,232 L325,245 L320,258 L308,265 L295,268 L282,260 L278,245 Z" fill="#D4C8A8" stroke="#fff" stroke-width="1.5"></path>
+      <path d="M308,265 L320,258 L330,268 L335,282 L330,298 L322,310 L315,320 L308,315 L302,300 L302,282 Z" fill="#D4C8A8" stroke="#fff" stroke-width="1.5"></path>
+      <path d="M140,222 L150,230 L165,245 L178,258 L185,272 L180,288 L165,295 L148,290 L132,278 L118,262 L112,245 L115,228 L128,222 Z" fill="#D4C8A8" stroke="#fff" stroke-width="1.5"></path>
+      <path d="M165,245 L185,238 L195,252 L185,258 L170,255 Z" fill="#B8C8A0" stroke="#fff" stroke-width="1.2"></path>
+      <path d="M295,228 L310,220 L318,228 L315,240 L305,235 Z" fill="#B8C8A0" stroke="#fff" stroke-width="1.2"></path>
+    </svg>
+    <div id="mapDots"></div>
+    <div id="mapTooltip"></div>
   </div>
 </div>
+
+<!-- Vue liste -->
+<div id="listView"><div id="list" style="margin-top:.6rem"></div></div>
 </div>
 
 <script>
-const EVENTS_RAW=[
-  {t:"Velofollies",d:"2027-01-22",de:"2027-01-24",lieu:"Courtrai, Belgique",tags:["Salon","International"],subtitle:"Salon du cycle et de la mobilité douce",description:"Le grand salon belge du cycle et de la mobilité douce. Vélos, accessoires, innovations, animations familiales — le rendez-vous incontournable de la filière pour bien démarrer l'année.",programme:[],label:"",inscription:"",url:"https://www.velofollies.be",highlight:true,unconf:false},
-  {t:"Bike Brussels",d:"2027-03-05",de:"2027-03-07",lieu:"Brussels Expo, Bruxelles",tags:["Salon","International"],subtitle:"Salon du vélo urbain et de la mobilité active",description:"Salon dédié au vélo urbain, au VAE et aux mobilités actives. Idéal pour découvrir les tendances et rencontrer les acteurs du secteur.",programme:[],label:"",inscription:"",url:"https://www.bikebrussels.be",highlight:false,unconf:false},
-  {t:"Paris-Nice",d:"2027-03-07",de:"2027-03-14",lieu:"Paris → Nice",tags:["Course","Pro"],subtitle:"La course au soleil",description:"Première grande course par étapes de la saison sur route française. Surnommée 'la course au soleil', elle relie Paris à Nice en une semaine de compétition intense.",programme:[],label:"",inscription:"",url:"https://www.paris-nice.fr",highlight:false,unconf:false},
-  {t:"Salon du tourisme à vélo",d:"2027-03-19",de:"2027-03-21",lieu:"STAB Vélodrome de Roubaix",tags:["Salon","Hauts-de-France","Tourisme"],subtitle:"Le rendez-vous du vélo-tourisme",description:"Salon professionnel et grand public dédié au tourisme à vélo, organisé dans le mythique vélodrome de Roubaix. Routes, hébergements, équipements, itinéraires — tout pour préparer ses aventures à deux roues.",programme:[],label:"",inscription:"",url:"",highlight:true,unconf:false},
-  {t:"Vélo in Paris",d:"2027-04-23",de:"2027-04-25",lieu:"Parc Floral, Paris",tags:["Salon","France"],subtitle:"Le festival du vélo de Paris",description:"Festival urbain du vélo au Parc Floral de Paris. Tests de modèles, rencontres avec les professionnels, animations et ateliers pour tous les publics. Entrée libre sur inscription.",programme:[],label:"",inscription:"",url:"https://www.veloinparis.com",highlight:false,unconf:false},
-  {t:"Paris-Roubaix Challenge",d:"2027-04-10",de:null,lieu:"Roubaix, Nord",tags:["Cyclosport","Hauts-de-France"],subtitle:"La cyclosportive des pavés",description:"La version amateur de l'Enfer du Nord : trois parcours (70, 145 ou 170 km) sur les pavés mythiques du Nord. Une expérience inoubliable pour les amateurs de sensations fortes.",programme:[],label:"",inscription:"",url:"https://www.paris-roubaix.fr",highlight:true,unconf:false},
-  {t:"Paris-Roubaix",d:"2027-04-11",de:null,lieu:"Compiègne → Roubaix",tags:["Course","Pro","Hauts-de-France"],subtitle:"L'Enfer du Nord",description:"La plus grande classique du monde du Nord. Pavés, boue, Vélodrome de Roubaix — un monument du cyclisme mondial qui traverse le cœur des Hauts-de-France.",programme:[],label:"",inscription:"",url:"https://www.paris-roubaix.fr",highlight:true,unconf:false},
-  {t:"Challenge écomobilité scolaire",d:"2027-05-01",de:"2027-05-31",lieu:"Hauts-de-France",tags:["Éducation","Hauts-de-France","Grand public"],subtitle:"Un mois pour pédaler vers l'école",description:"Challenge régional qui encourage les élèves à se rendre à l'école à vélo ou à pied tout au long du mois de mai. Les établissements participants suivent leurs déplacements et peuvent remporter des récompenses.",programme:[],label:"",inscription:"",url:"",highlight:false,unconf:true},
-  {t:"Mai à vélo",d:"2027-05-01",de:"2027-05-30",lieu:"France entière",tags:["Grand public","France"],subtitle:"Un mois pour rouler ensemble",description:"Pendant tout le mois de mai, associations, collectivités et structures professionnelles organisent des événements partout en France pour célébrer le vélo sous toutes ses formes.",programme:[],label:"",inscription:"",url:"https://www.maivelo.fr",highlight:false,unconf:false},
-  {t:"Velo-city 2027",d:"2027-05-25",de:"2027-05-28",lieu:"Matsuyama, Ehime, Japon",tags:["Institutionnel","International"],subtitle:"Le sommet mondial du vélo urbain",description:"Sommet mondial du vélo organisé par la Fédération Européenne des Cyclistes (ECF). Pour la première fois en Asie, il réunit décideurs, chercheurs et militants du vélo du monde entier. Thème 2027 : Kyōsei — Co-créer un avenir à vélo.",programme:[],label:"",inscription:"",url:"https://www.velo-city-conference.com",highlight:false,unconf:false},
-  {t:"Journée mondiale du vélo",d:"2027-06-03",de:null,lieu:"Monde entier",tags:["Grand public","International"],subtitle:"Célébrée chaque 3 juin par l'ONU",description:"Instituée par l'ONU en 2018, la Journée mondiale du vélo est célébrée chaque 3 juin. L'occasion d'organiser balades, ateliers et actions de sensibilisation à la pratique cycliste.",programme:[],label:"",inscription:"",url:"",highlight:false,unconf:false},
-  {t:"Lille-Hardelot",d:"2027-06-06",de:null,lieu:"Lille → Hardelot-Plage",tags:["Cyclosport","Hauts-de-France"],subtitle:"La randonnée mythique du littoral",description:"La mythique randonnée cycliste de 164 km qui relie Lille à Hardelot-Plage sur la Côte d'Opale. Départ depuis l'esplanade du Champ de Mars, traversée de la Citadelle et arrivée face à la mer.",programme:[],label:"",inscription:"",url:"https://lille-hardelot.com",highlight:true,unconf:false},
-  {t:"BXL Tour",d:"2027-06-13",de:null,lieu:"Bruxelles, Belgique",tags:["Grand public","International"],subtitle:"La grande balade cycliste de Bruxelles",description:"Balade cycliste conviviale et festive à travers les rues de Bruxelles. Des milliers de participants de tous niveaux découvrent la capitale belge autrement, sans voitures.",programme:[],label:"",inscription:"",url:"https://www.bxltour.be",highlight:false,unconf:false},
-  {t:"Eurobike",d:"2027-06-30",de:"2027-07-02",lieu:"Francfort, Allemagne",tags:["Salon","International","Professionnel"],subtitle:"Le salon mondial du cycle",description:"Le plus grand salon professionnel du vélo au monde, 100 % B2B. Nouveautés, technologies, networking — trois jours intenses pour toute la filière cycle internationale.",programme:[],label:"",inscription:"",url:"https://www.eurobike.com",highlight:true,unconf:false},
-  {t:"ProDays",d:"2027-07-04",de:"2027-07-06",lieu:"Paris Expo Porte de Versailles",tags:["Salon","France","Professionnel"],subtitle:"Le salon pro du vélo en France",description:"26e édition du salon professionnel incontournable du cycle et de la mobilité active en France. Marques, distributeurs, détaillants et innovations réunis Porte de Versailles.",programme:[],label:"",inscription:"",url:"https://www.prodays.fr",highlight:false,unconf:false},
-  {t:"Tour de France",d:"2027-07-02",de:"2027-07-25",lieu:"France",tags:["Course","Pro"],subtitle:"La Grande Boucle",description:"La plus grande course cycliste du monde. Trois semaines, 21 étapes, des millions de spectateurs sur les routes de France. Le rendez-vous absolu du cyclisme mondial.",programme:[],label:"",inscription:"",url:"https://www.letour.fr",highlight:true,unconf:false},
-  {t:"Tour de France Féminin",d:"2027-07-30",de:"2027-08-07",lieu:"France",tags:["Course","Pro"],subtitle:"Avec Zwift",description:"9 étapes de haut niveau pour les meilleures cyclistes mondiales. Après le Tour masculin, le Tour de France Féminin avec Zwift offre un spectacle d'exception sur les routes françaises.",programme:[],label:"",inscription:"",url:"https://www.letour.fr/le-tour-de-france-femines",highlight:false,unconf:false},
-  {t:"Mondiaux de cyclisme",d:"2027-08-24",de:"2027-09-05",lieu:"Haute-Savoie, France",tags:["Course","Pro","International"],subtitle:"Championnats du monde UCI en France",description:"Les Championnats du Monde de cyclisme UCI organisés en Haute-Savoie. Route, piste, VTT, BMX — toutes les disciplines réunies dans un cadre alpin exceptionnel. Un événement historique pour le cyclisme français.",programme:[],label:"",inscription:"",url:"https://www.hautesavoie2027.com",highlight:true,unconf:false},
-  {t:"Ch'ti Bike Tour",d:"2027-08-28",de:"2027-08-29",lieu:"Hauts-de-France",tags:["Cyclosport","Hauts-de-France"],subtitle:"La cyclosportive des Hauts-de-France",description:"La grande cyclosportive des Hauts-de-France. Week-end festif et sportif autour du vélo, avec plusieurs parcours pour tous les niveaux.",programme:[],label:"",inscription:"",url:"https://www.chtibiketour.com",highlight:false,unconf:true},
-  {t:"Parking Day",d:"2027-09-19",de:null,lieu:"Villes participantes",tags:["Grand public","Institutionnel"],subtitle:"Transformons le stationnement en espaces de vie",description:"Chaque 3e vendredi de septembre, des citoyens et collectifs transforment temporairement des places de stationnement en espaces verts, pistes cyclables éphémères ou lieux de vie. Une action militante et créative pour repenser la ville.",programme:[],label:"",inscription:"",url:"",highlight:false,unconf:false},
-  {t:"Challenge HdF mobilité",d:"2027-09-14",de:"2027-09-20",lieu:"Hauts-de-France",tags:["Institutionnel","Hauts-de-France","Grand public"],subtitle:"La semaine de la mobilité durable",description:"Challenge régional de mobilité durable organisé par la Région Hauts-de-France, généralement en septembre. Les employeurs, établissements scolaires et collectivités sont invités à comptabiliser leurs trajets actifs et durables.",programme:[],label:"",inscription:"",url:"",highlight:false,unconf:true},
-  {t:"7es Rencontres Régionales du Vélo",d:"2026-09-17",de:null,lieu:"Parc Saint Paul, Saint-Paul (60)",tags:["Institutionnel","Hauts-de-France","Tourisme"],subtitle:"Mettre en tourisme un itinéraire cyclable",description:"Journée professionnelle dédiée à la valorisation touristique des itinéraires cyclables en Hauts-de-France. Tables rondes, ateliers pratiques, retours d'expériences et networking.",programme:["Accueil et ouverture institutionnelle","Tables rondes sur la valorisation touristique des itinéraires","Ateliers pratiques et retours d'expériences","Déjeuner et temps de networking","Synthèse et clôture"],label:"",inscription:"https://invitations-hdf.hautsdefrance.fr/Inscription-aux-7emes-Rencontres-Regionales-du-Velo-719.html",url:"https://eye.hautsdefrance.fr/",highlight:true,unconf:false},
-  {t:"EuroVelo & Cycling Tourism Conf.",d:"2027-09-29",de:"2027-10-01",lieu:"Trieste, Italie",tags:["Tourisme","International","Institutionnel"],subtitle:"La conférence européenne du vélo-tourisme",description:"10e édition de la conférence internationale dédiée au vélo-tourisme et aux routes EuroVelo. Organisée par l'ECF à Trieste, première édition italienne de cet événement professionnel majeur.",programme:[],label:"",inscription:"",url:"https://pro.eurovelo.com",highlight:false,unconf:false},
-  {t:"Gravel is Mine",d:"2027-10-02",de:"2027-10-03",lieu:"Pyrénées, France",tags:["Gravel","Cyclosport"],subtitle:"Le festival du gravel français",description:"Week-end gravel dans les Pyrénées : rides de tous niveaux, village exposants, ambiance conviviale. Le rendez-vous de la communauté gravel française.",programme:[],label:"",inscription:"",url:"https://www.gravelismine.com",highlight:false,unconf:false},
-  {t:"Roc d'Azur",d:"2027-10-07",de:"2027-10-10",lieu:"Fréjus, Var",tags:["VTT","Cyclosport"],subtitle:"Le plus grand rassemblement VTT d'Europe",description:"Le plus grand festival VTT d'Europe : courses, randonnées, salon exposants à Fréjus. Des milliers de riders réunis dans un cadre provençal exceptionnel.",programme:[],label:"",inscription:"",url:"https://www.rocdazur.com",highlight:false,unconf:true},
-  {t:"La Ch'tite Boucle",d:"2026-10-10",de:null,lieu:"Roubaix, Hauts-de-France",tags:["Grand public","Hauts-de-France","Éducation"],subtitle:"Roulons ensemble vers l'adaptation de nos écoles",description:"Balade vélo familiale autour des écoles du quartier pour sensibiliser à la mobilité scolaire. Temps d'échanges, animations et collation autour du vélo et de l'espace public.",programme:["Départ en famille depuis le point de rendez-vous","Balade guidée autour des écoles du quartier","Temps d'échanges sur la mobilité scolaire","Collation et animations"],label:"Places limitées — inscription recommandée",inscription:"https://lu.ma/qgjxun9w",url:"https://lu.ma/qgjxun9w",highlight:true,unconf:false},
-  {t:"Congrès des boîtes à vélo",d:"2027-07-01",de:"2027-07-02",lieu:"France",tags:["Institutionnel","France","Professionnel"],subtitle:"Le congrès national de la cyclologistique",description:"Congrès annuel de l'association Les Boîtes à Vélo - France, qui rassemble plus de 350 professionnels du vélo cargo : constructeurs, livreurs, artisans et opérateurs. Conférences, ateliers et parade festive.",programme:[],label:"",inscription:"",url:"https://www.lesboitesavelo.fr",highlight:false,unconf:true},
-  {t:"Vélovert Festival",d:"2027-06-04",de:"2027-06-06",lieu:"Bourg-Saint-Maurice / Les Arcs, Savoie",tags:["VTT","Cyclosport"],subtitle:"Le plus grand festival VTT de France",description:"Le plus grand festival VTT de France se pose chaque juin aux Arcs, dans un cadre alpin exceptionnel. Rides techniques, village exposants, animations familiales — le kick-off de la saison VTT.",programme:[],label:"",inscription:"",url:"https://www.velovertvtt.com",highlight:false,unconf:true},
-  {t:"Mobco",d:"2027-03-31",de:"2027-04-01",lieu:"Parc Expo, Saint-Étienne",tags:["Institutionnel","France","Professionnel"],subtitle:"Le salon de la mobilité durable",description:"Salon national dédié à la mobilité urbaine durable, né de la fusion de l'EUMO et des RNTP. Transports en commun, vélo, marche, mobilités actives — un espace spécifique est réservé aux solutions vélo et marche.",programme:[],label:"",inscription:"",url:"https://www.mobco.fr",highlight:false,unconf:false},
-  {t:"Les brocs à vélo",d:"2027-04-01",de:null,lieu:"Métropole Européenne de Lille",tags:["Grand public","Hauts-de-France"],subtitle:"Braderie du vélo et des mobilités douces",description:"Événement de braderie et de promotion du vélo d'occasion dans la MEL. Vente, réparation, échanges — pour faciliter l'accès au vélo pour tous.",programme:[],label:"",inscription:"",url:"",highlight:false,unconf:true},
+const EVENTS=[
+  {t:"Velofollies",d:"2027-01-22",de:"2027-01-24",lieu:"Courtrai, Belgique",tags:["Salon","International"],subtitle:"Salon du cycle et de la mobilité douce",url:"https://www.velofollies.be",highlight:true,unconf:false,lat:50.833,lng:3.267,zone:"intl",accroche:"Profitez de ce salon pour partir en délégation avec vos équipes mobilité et revenir avec de nouvelles idées à intégrer dans votre plan de déplacement employeur."},
+  {t:"Bike Brussels",d:"2027-03-05",de:"2027-03-07",lieu:"Brussels Expo, Bruxelles",tags:["Salon","International"],subtitle:"Salon du vélo urbain et de la mobilité active",url:"https://www.bikebrussels.be",highlight:false,unconf:false,lat:50.900,lng:4.337,zone:"intl",accroche:"Un salon idéal pour s'inspirer des politiques cyclables urbaines et les transposer à l'échelle de votre site d'entreprise."},
+  {t:"Paris-Nice",d:"2027-03-07",de:"2027-03-14",lieu:"Paris → Nice",tags:["Course","Pro"],subtitle:"La course au soleil",url:"https://www.paris-nice.fr",highlight:false,unconf:false,lat:48.858,lng:2.347,zone:"fr",accroche:"Lancez un défi interne sur la durée de la course : qui pédale le plus au bureau ?"},
+  {t:"Salon tourisme à vélo",d:"2027-03-19",de:"2027-03-21",lieu:"Vélodrome de Roubaix",tags:["Salon","Hauts-de-France","Tourisme"],subtitle:"Le rendez-vous du vélo-tourisme",url:"",highlight:true,unconf:false,lat:50.692,lng:3.181,zone:"hdf",accroche:"Montrez à vos collaborateurs que le vélo, c'est aussi des vacances. Relayez l'événement en interne pour inspirer de nouveaux usages."},
+  {t:"Mobco",d:"2027-03-31",de:"2027-04-01",lieu:"Parc Expo, Saint-Étienne",tags:["Institutionnel","France","Professionnel"],subtitle:"Le salon de la mobilité durable",url:"https://www.mobco.fr",highlight:false,unconf:false,lat:45.439,lng:4.387,zone:"fr",accroche:"Idéal pour les RH et responsables mobilité : découvrez les solutions du marché."},
+  {t:"Paris-Roubaix Challenge",d:"2027-04-10",de:null,lieu:"Roubaix, Nord",tags:["Cyclosport","Hauts-de-France"],subtitle:"La cyclosportive des pavés",url:"https://www.paris-roubaix.fr",highlight:true,unconf:false,lat:50.692,lng:3.182,zone:"hdf",accroche:"Constituez une équipe d'entreprise et inscrivez vos collaborateurs cyclistes. Un beau projet fédérateur à valoriser dans votre communication RH."},
+  {t:"Paris-Roubaix",d:"2027-04-11",de:null,lieu:"Compiègne → Roubaix",tags:["Course","Pro","Hauts-de-France"],subtitle:"L'Enfer du Nord",url:"https://www.paris-roubaix.fr",highlight:true,unconf:false,lat:50.692,lng:3.182,zone:"hdf",accroche:"L'événement médiatique par excellence pour ancrer vos actions mobilité dans le territoire."},
+  {t:"Vélo in Paris",d:"2027-04-23",de:"2027-04-25",lieu:"Parc Floral, Paris",tags:["Salon","France"],subtitle:"Le festival du vélo de Paris",url:"https://www.veloinparis.com",highlight:false,unconf:false,lat:48.843,lng:2.448,zone:"fr",accroche:"Partagez l'événement avec vos équipes parisiennes comme source d'inspiration pour leurs trajets domicile-travail."},
+  {t:"Mai à vélo",d:"2027-05-01",de:"2027-05-30",lieu:"France entière",tags:["Grand public","France"],subtitle:"Un mois pour rouler ensemble",url:"https://www.maivelo.fr",highlight:false,unconf:false,lat:46.8,lng:2.2,zone:"fr",accroche:"Tout un mois pour lancer votre défi mobilité interne. Comptabilisez les trajets vélo, affichez un tableau de bord, récompensez les plus assidus."},
+  {t:"Challenge écomobilité scolaire",d:"2027-05-01",de:"2027-05-31",lieu:"Hauts-de-France",tags:["Éducation","Hauts-de-France","Grand public"],subtitle:"Un mois pour pédaler vers l'école",url:"",highlight:false,unconf:true,lat:50.4,lng:2.8,zone:"hdf",accroche:"Soutenez l'initiative auprès de vos collaborateurs parents : organiser une collectivité de trajets à vélo, c'est aussi du team building."},
+  {t:"Velo-city 2027",d:"2027-05-25",de:"2027-05-28",lieu:"Matsuyama, Japon",tags:["Institutionnel","International"],subtitle:"Le sommet mondial du vélo urbain",url:"https://www.velo-city-conference.com",highlight:false,unconf:false,lat:33.839,lng:132.765,zone:"intl",accroche:"Suivez la conférence à distance pour nourrir votre veille sur les enjeux du vélo en entreprise."},
+  {t:"Journée mondiale du vélo",d:"2027-06-03",de:null,lieu:"Monde entier",tags:["Grand public","International"],subtitle:"Célébrée chaque 3 juin par l'ONU",url:"",highlight:false,unconf:false,lat:null,lng:null,zone:"intl",accroche:"La date idéale pour organiser un vélo-café en entreprise : marquage, réglage, échanges."},
+  {t:"Vélovert Festival",d:"2027-06-04",de:"2027-06-06",lieu:"Les Arcs, Savoie",tags:["VTT","Cyclosport"],subtitle:"Le plus grand festival VTT de France",url:"https://www.velovertvtt.com",highlight:false,unconf:true,lat:45.573,lng:6.754,zone:"fr",accroche:"Proposez-le comme activité team building à vos équipes sportives."},
+  {t:"Lille-Hardelot",d:"2027-06-06",de:null,lieu:"Lille → Hardelot-Plage",tags:["Cyclosport","Hauts-de-France"],subtitle:"La randonnée mythique du littoral",url:"https://lille-hardelot.com",highlight:true,unconf:false,lat:50.629,lng:3.057,zone:"hdf",accroche:"Inscrivez une équipe d'entreprise et transformez cette randonnée en challenge RH."},
+  {t:"BXL Tour",d:"2027-06-13",de:null,lieu:"Bruxelles, Belgique",tags:["Grand public","International"],subtitle:"La grande balade cycliste de Bruxelles",url:"https://www.bxltour.be",highlight:false,unconf:false,lat:50.845,lng:4.355,zone:"intl",accroche:"Pour vos équipes basées côté belge, une sortie vélo grand public qui ancre les bonnes pratiques."},
+  {t:"Eurobike",d:"2027-06-30",de:"2027-07-02",lieu:"Francfort, Allemagne",tags:["Salon","International","Professionnel"],subtitle:"Le salon mondial du cycle",url:"https://www.eurobike.com",highlight:true,unconf:false,lat:50.106,lng:8.617,zone:"intl",accroche:"Le salon de référence pour anticiper les tendances du marché vélo et enrichir votre offre mobilité salariés."},
+  {t:"Tour de France",d:"2027-07-02",de:"2027-07-25",lieu:"France",tags:["Course","Pro"],subtitle:"La Grande Boucle",url:"https://www.letour.fr",highlight:true,unconf:false,lat:46.8,lng:2.2,zone:"fr",accroche:"Trois semaines de couverture mondiale. Surfez sur l'événement pour communiquer sur vos engagements mobilité."},
+  {t:"ProDays",d:"2027-07-04",de:"2027-07-06",lieu:"Paris Expo Porte de Versailles",tags:["Salon","France","Professionnel"],subtitle:"Le salon pro du vélo en France",url:"https://www.prodays.fr",highlight:false,unconf:false,lat:48.830,lng:2.287,zone:"fr",accroche:"Le rendez-vous pro pour rencontrer fournisseurs et partenaires mobilité employeur."},
+  {t:"Tour de France Féminin",d:"2027-07-30",de:"2027-08-07",lieu:"France",tags:["Course","Pro"],subtitle:"Avec Zwift",url:"https://www.letour.fr",highlight:false,unconf:false,lat:46.8,lng:2.2,zone:"fr",accroche:"Un bel appui pour vos communications sur l'inclusivité : le vélo comme mode de vie pour toutes et tous."},
+  {t:"Mondiaux de cyclisme",d:"2027-08-24",de:"2027-09-05",lieu:"Haute-Savoie, France",tags:["Course","Pro","International"],subtitle:"Championnats du monde UCI en France",url:"https://www.hautesavoie2027.com",highlight:true,unconf:false,lat:45.924,lng:6.869,zone:"fr",accroche:"Un événement historique sur le sol français — l'occasion de positionner votre entreprise comme acteur engagé."},
+  {t:"Ch'ti Bike Tour",d:"2027-08-28",de:"2027-08-29",lieu:"Hauts-de-France",tags:["Cyclosport","Hauts-de-France"],subtitle:"La cyclosportive des Hauts-de-France",url:"https://www.chtibiketour.com",highlight:false,unconf:true,lat:50.42,lng:2.83,zone:"hdf",accroche:"La cyclosportive régionale pour engager vos équipes locales dans un défi collectif."},
+  {t:"Challenge HdF mobilité",d:"2027-09-14",de:"2027-09-20",lieu:"Hauts-de-France",tags:["Institutionnel","Hauts-de-France","Grand public"],subtitle:"La semaine de la mobilité durable",url:"",highlight:false,unconf:true,lat:50.4,lng:2.8,zone:"hdf",accroche:"La Semaine européenne de la mobilité est votre meilleure alliée pour maximiser la visibilité de vos actions."},
+  {t:"Parking Day",d:"2027-09-19",de:null,lieu:"Villes participantes",tags:["Grand public","Institutionnel"],subtitle:"Transformons le stationnement en espaces de vie",url:"",highlight:false,unconf:false,lat:null,lng:null,zone:"fr",accroche:"Transformez une place de parking en espace vélo ou convivialité — un signal fort pour vos collaborateurs."},
+  {t:"EuroVelo & Cycling Tourism Conf.",d:"2027-09-29",de:"2027-10-01",lieu:"Trieste, Italie",tags:["Tourisme","International","Institutionnel"],subtitle:"La conférence européenne du vélo-tourisme",url:"https://pro.eurovelo.com",highlight:false,unconf:false,lat:45.649,lng:13.776,zone:"intl",accroche:"Connectez mobilité du quotidien et vélo-tourisme dans vos communications employeur."},
+  {t:"Gravel is Mine",d:"2027-10-02",de:"2027-10-03",lieu:"Pyrénées, France",tags:["Gravel","Cyclosport"],subtitle:"Le festival du gravel français",url:"https://www.gravelismine.com",highlight:false,unconf:false,lat:42.900,lng:0.600,zone:"fr",accroche:"Proposez une participation en équipe et valorisez le dépassement de soi dans votre culture d'entreprise."},
+  {t:"Roc d'Azur",d:"2027-10-07",de:"2027-10-10",lieu:"Fréjus, Var",tags:["VTT","Cyclosport"],subtitle:"Le plus grand rassemblement VTT d'Europe",url:"https://www.rocdazur.com",highlight:false,unconf:true,lat:43.432,lng:6.737,zone:"fr",accroche:"Un événement festif à proposer comme sortie ou challenge aux équipes qui veulent s'essayer au VTT."},
+  {t:"7es Rencontres Régionales du Vélo",d:"2026-09-17",de:null,lieu:"Parc Saint Paul, Saint-Paul (60)",tags:["Institutionnel","Hauts-de-France","Tourisme"],subtitle:"Mettre en tourisme un itinéraire cyclable",programme:["Accueil et ouverture institutionnelle","Tables rondes sur la valorisation touristique","Ateliers pratiques et retours d'expériences","Déjeuner et temps de networking","Synthèse et clôture"],inscription:"https://invitations-hdf.hautsdefrance.fr/Inscription-aux-7emes-Rencontres-Regionales-du-Velo-719.html",url:"https://eye.hautsdefrance.fr/",highlight:true,unconf:false,lat:49.408,lng:2.547,zone:"hdf",accroche:"Un événement institutionnel clé pour connecter votre démarche employeur aux dynamiques territoriales du vélo."},
+  {t:"La Ch'tite Boucle",d:"2026-10-10",de:null,lieu:"Roubaix, Hauts-de-France",tags:["Grand public","Hauts-de-France","Éducation"],subtitle:"Roulons ensemble vers l'adaptation de nos écoles",programme:["Départ en famille depuis le point de rendez-vous","Balade guidée autour des écoles du quartier","Temps d'échanges sur la mobilité scolaire","Collation et animations"],inscription:"https://lu.ma/qgjxun9w",url:"https://lu.ma/qgjxun9w",highlight:true,unconf:false,lat:50.690,lng:3.189,zone:"hdf",accroche:"Encouragez vos collaborateurs parents à participer : la mobilité active commence dès l'enfance."},
 ];
+
+const mo=['janv.','fév.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const moFull=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+function fmt(d,de){
+  const s=new Date(d);
+  if(!de)return s.getDate()+' '+mo[s.getMonth()]+' '+s.getFullYear();
+  const e=new Date(de);
+  if(s.getMonth()===e.getMonth()&&s.getFullYear()===e.getFullYear())return s.getDate()+'–'+e.getDate()+' '+mo[s.getMonth()]+' '+s.getFullYear();
+  return s.getDate()+' '+mo[s.getMonth()]+' – '+e.getDate()+' '+mo[e.getMonth()]+' '+e.getFullYear();
+}
+function osmUrl(lat,lng){return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=12/${lat}/${lng}`;}
+function gcalUrl(ev){
+  const s=ev.d.replace(/-/g,'');const e=(ev.de||ev.d).replace(/-/g,'');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(ev.t)+'&dates='+s+'T000000Z/'+e+'T235959Z&details='+encodeURIComponent(ev.subtitle+(ev.url?'\n'+ev.url:''))+'&location='+encodeURIComponent(ev.lieu||'');
+}
+function buildICal(ev){
+  const s=ev.d.replace(/-/g,'');
+  const nd=ev.de?new Date(ev.de):new Date(ev.d);nd.setDate(nd.getDate()+1);
+  const e=[nd.getFullYear(),String(nd.getMonth()+1).padStart(2,'0'),String(nd.getDate()).padStart(2,'0')].join('');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//2R Aventure//FR','BEGIN:VEVENT',
+    'UID:'+ev.d+'-'+ev.t.replace(/\W/g,'')+'@2raventure.fr',
+    'DTSTART;VALUE=DATE:'+s,'DTEND;VALUE=DATE:'+e,
+    'SUMMARY:'+ev.t,'DESCRIPTION:'+ev.subtitle+(ev.url?' — '+ev.url:''),
+    'LOCATION:'+(ev.lieu||''),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+function downloadIcal(idx){
+  const ev=EVENTS[idx];
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([buildICal(ev)],{type:'text/calendar;charset=utf-8'}));
+  a.download=ev.t.replace(/[^a-z0-9]/gi,'_')+'.ics';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
 
 const TODAY=new Date();TODAY.setHours(0,0,0,0);
 function isPast(ev){const e=ev.de?new Date(ev.de):new Date(ev.d);e.setHours(23,59,59,999);return e<TODAY;}
 function isToday(ev){const s=new Date(ev.d),e=ev.de?new Date(ev.de):new Date(ev.d);s.setHours(0,0,0,0);e.setHours(23,59,59,999);return s<=TODAY&&TODAY<=e;}
+function evMonthKey(ev){const d=new Date(ev.d);return d.getFullYear()*100+d.getMonth();}
+function evMonthLabel(ev){const d=new Date(ev.d);return moFull[d.getMonth()]+' '+d.getFullYear();}
 
-let view='upcoming';
-function setView(v){
-  view=v;
-  document.getElementById('btnAV').style.background=v==='upcoming'?'#004A4F':'#fff';
-  document.getElementById('btnAV').style.color=v==='upcoming'?'#fff':'#4D4D4D';
-  document.getElementById('btnALL').style.background=v==='all'?'#004A4F':'#fff';
-  document.getElementById('btnALL').style.color=v==='all'?'#fff':'#4D4D4D';
-  document.getElementById('btnPAST').style.background=v==='past'?'#004A4F':'#fff';
-  document.getElementById('btnPAST').style.color=v==='past'?'#fff':'#4D4D4D';
-  renderAll();
+const allTags=[...new Set(EVENTS.flatMap(e=>e.tags))].sort();
+let mainView='list',timeView='upcoming',activeTag='',activeMonth='';
+
+function baseFilter(){
+  return EVENTS.filter(ev=>{
+    if(timeView==='upcoming')return !isPast(ev);
+    if(timeView==='past')return isPast(ev);
+    return true;
+  });
+}
+function fullFilter(){
+  return baseFilter().filter(ev=>{
+    if(activeTag&&!ev.tags.includes(activeTag))return false;
+    if(activeMonth&&evMonthKey(ev)!==parseInt(activeMonth))return false;
+    return true;
+  });
 }
 
-const allTags=[...new Set(EVENTS_RAW.flatMap(e=>e.tags))].sort();
-const sel=document.getElementById('tagSel');
-allTags.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;sel.appendChild(o);});
-sel.addEventListener('change',renderAll);
-document.getElementById('q').addEventListener('input',renderAll);
-
-function fmt(d,de){
-  const months=['jan.','fév.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-  const s=new Date(d);
-  if(!de)return s.getDate()+' '+months[s.getMonth()]+' '+s.getFullYear();
-  const e=new Date(de);
-  if(s.getMonth()===e.getMonth()&&s.getFullYear()===e.getFullYear())
-    return s.getDate()+'–'+e.getDate()+' '+months[s.getMonth()]+' '+s.getFullYear();
-  return s.getDate()+' '+months[s.getMonth()]+' – '+e.getDate()+' '+months[e.getMonth()]+' '+e.getFullYear();
+function setMainView(v){
+  mainView=v;
+  document.querySelectorAll('#segView .chip').forEach((b,i)=>{
+    b.classList.toggle('active',(v==='list'&&i===0)||(v==='map'&&i===1));
+  });
+  document.getElementById('listView').style.display=v==='list'?'block':'none';
+  document.getElementById('mapView').style.display=v==='map'?'block':'none';
+  if(v==='map')renderMap();else renderList();
 }
 
-function gcalUrl(ev){
-  const s=ev.d.replace(/-/g,'');
-  const e=ev.de?ev.de.replace(/-/g,''):ev.d.replace(/-/g,'');
-  const pad=d=>d+'T000000Z';
-  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(ev.t)+'&dates='+s+'T000000Z/'+e+'T235959Z'+'&details='+encodeURIComponent(ev.subtitle)+'&location='+encodeURIComponent(ev.lieu||'');
+function setTime(t){
+  timeView=t;
+  activeMonth='';
+  document.querySelectorAll('#segTime .chip').forEach((b,i)=>{
+    b.classList.toggle('active',['upcoming','all','past'][i]===t);
+  });
+  rebuildMonthSelect();
+  if(mainView==='map')renderMap();else renderList();
 }
 
-function buildICal(ev){
-  const s=ev.d.replace(/-/g,'');
-  const e=ev.de?ev.de.replace(/-/g,''):ev.d.replace(/-/g,'');
-  return ['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','DTSTART;VALUE=DATE:'+s,'DTEND;VALUE=DATE:'+e,'SUMMARY:'+ev.t,'DESCRIPTION:'+ev.subtitle,'LOCATION:'+(ev.lieu||''),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+function setTag(t){
+  activeTag=activeTag===t?'':t;
+  activeMonth='';
+  renderTagBar();
+  rebuildMonthSelect();
+  if(mainView==='map')renderMap();else renderList();
 }
 
-function downloadIcal(idx){
-  const ev=EVENTS_RAW[idx];
-  const blob=new Blob([buildICal(ev)],{type:'text/calendar'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=ev.t.replace(/\s+/g,'_')+'.ics';
-  a.click();
+function setMonth(val){
+  activeMonth=val;
+  document.getElementById('monthSel').classList.toggle('has-value',!!val);
+  if(mainView==='map')renderMap();else renderList();
 }
 
-function openModal(idx){
-  const ev=EVENTS_RAW[idx];
-  const tags=ev.tags.map(t=>`<span style="background:#E6F9F8;color:#004A4F;font-size:12px;padding:3px 10px;border-radius:20px;font-family:'Asap',sans-serif">${t}</span>`).join(' ');
-  const badge=ev.unconf?`<span style="background:#FFF3E0;color:#E65100;font-size:12px;padding:3px 10px;border-radius:20px;font-family:'Asap',sans-serif">Date à confirmer</span>`:'';
-  const prog=ev.programme&&ev.programme.length?'<div style="margin-top:12px"><p style="font-size:13px;font-weight:500;color:#4D4D4D;margin-bottom:6px;font-family:\'Asap\',sans-serif">Programme</p><ul style="padding-left:18px">'+ev.programme.map(p=>`<li style="font-size:13px;color:#555;margin-bottom:4px;font-family:'Asap',sans-serif">${p}</li>`).join('')+'</ul></div>':'';
-  const insc=ev.inscription?`<a href="${ev.inscription}" target="_blank" style="display:inline-block;margin-top:4px;background:#3ECDC5;color:#fff;padding:7px 16px;border-radius:8px;font-size:13px;text-decoration:none;font-family:'Asap',sans-serif">S'inscrire</a>`:'';
-  const urlBtn=ev.url?`<a href="${ev.url}" target="_blank" style="display:inline-block;margin-top:4px;border:1px solid #004A4F;color:#004A4F;padding:7px 16px;border-radius:8px;font-size:13px;text-decoration:none;font-family:'Asap',sans-serif">Site officiel</a>`:'';
-  document.getElementById('mBody').innerHTML=`
-    <p style="font-size:18px;font-weight:600;color:#004A4F;margin-bottom:6px;font-family:'Asap',sans-serif">${ev.t}</p>
-    <p style="font-size:13px;color:#3ECDC5;margin-bottom:10px;font-family:'Asap',sans-serif">${ev.subtitle}</p>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${tags} ${badge}</div>
-    <p style="font-size:13px;color:#666;margin-bottom:4px;font-family:'Asap',sans-serif">📅 ${fmt(ev.d,ev.de)}</p>
-    <p style="font-size:13px;color:#666;margin-bottom:12px;font-family:'Asap',sans-serif">📍 ${ev.lieu||''}</p>
-    ${ev.description?`<p style="font-size:14px;color:#4D4D4D;line-height:1.6;margin-bottom:12px;font-family:'Asap',sans-serif">${ev.description}</p>`:''}
-    ${prog}
-    ${ev.label?`<p style="font-size:12px;color:#888;margin-top:8px;font-family:'Asap',sans-serif">${ev.label}</p>`:''}
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
-      <a href="${gcalUrl(ev)}" target="_blank" style="display:inline-block;border:1px solid #e0d9d2;color:#4D4D4D;padding:7px 14px;border-radius:8px;font-size:13px;text-decoration:none;font-family:'Asap',sans-serif">📆 Google Calendar</a>
-      <button onclick="downloadIcal(${idx})" style="border:1px solid #e0d9d2;color:#4D4D4D;padding:7px 14px;border-radius:8px;font-size:13px;background:#fff;cursor:pointer;font-family:'Asap',sans-serif">⬇ Apple / Outlook</button>
-      ${insc}${urlBtn}
-    </div>`;
-  const m=document.getElementById('modal');
-  m.style.display='flex';
+function rebuildMonthSelect(){
+  const sel=document.getElementById('monthSel');
+  const pool=baseFilter().filter(ev=>!activeTag||ev.tags.includes(activeTag));
+  const seen={};
+  pool.forEach(ev=>{
+    const k=evMonthKey(ev);
+    if(!seen[k])seen[k]={key:k,label:evMonthLabel(ev),count:0};
+    seen[k].count++;
+  });
+  const months=Object.values(seen).sort((a,b)=>a.key-b.key);
+  sel.innerHTML='<option value="">Tous les mois</option>'+months.map(m=>`<option value="${m.key}">${m.label} (${m.count})</option>`).join('');
+  sel.value=activeMonth||'';
+  sel.classList.toggle('has-value',!!activeMonth);
 }
 
-function closeModal(){document.getElementById('modal').style.display='none';}
+function renderTagBar(){
+  const bar=document.getElementById('tagBar');
+  const all=activeTag==='';
+  let h=`<button class="tag-pill" onclick="setTag('')" style="border-color:${all?'#004A4F':'#e0d9d2'};background:${all?'#004A4F':'#fff'};color:${all?'#fff':'#666'}">Tous</button>`;
+  allTags.forEach(t=>{
+    const on=activeTag===t;
+    h+=`<button class="tag-pill" onclick="setTag('${t}')" style="border-color:${on?'#3ECDC5':'#e0d9d2'};background:${on?'#3ECDC5':'#fff'};color:${on?'#fff':'#666'}">${t}</button>`;
+  });
+  bar.innerHTML=h;
+}
 
-function groupByMonth(evs){
-  const months=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
-  const map={};
+function renderList(){
+  const evs=fullFilter().sort((a,b)=>a.d.localeCompare(b.d));
+  const list=document.getElementById('list');
+  if(!evs.length){list.innerHTML='<div class="empty">Aucun événement pour ce filtre.</div>';return;}
+  list.innerHTML=evs.map(ev=>{
+    const idx=EVENTS.indexOf(ev);
+    const past=isPast(ev),tod=isToday(ev);
+    const cls=['card',ev.highlight?'highlight':'',past?'past':'',tod?'today':''].filter(Boolean).join(' ');
+    const tagsHtml=ev.tags.map(t=>`<span class="etag">${t}</span>`).join('');
+    const unconfBadge=ev.unconf?`<span class="badge-unconf">Date à confirmer</span>`:'';
+    const todBadge=tod?`<span class="badge-today">En cours</span>`:'';
+    const progHtml=ev.programme&&ev.programme.length?`<ul class="prog">${ev.programme.map(p=>`<li>${p}</li>`).join('')}</ul>`:'';
+    const inscHtml=ev.inscription?`<a class="btn btn-primary" href="${ev.inscription}" target="_blank">S'inscrire</a>`:'';
+    const siteHtml=ev.url?`<a class="btn btn-primary" href="${ev.url}" target="_blank">Site officiel</a>`:'';
+    const mapHtml=ev.lat?`<a class="btn btn-map" href="${osmUrl(ev.lat,ev.lng)}" target="_blank">Voir sur la carte</a>`:'';
+    const gcal=`<a class="btn" href="${gcalUrl(ev)}" target="_blank">Google Calendar</a>`;
+    const ical=`<button class="btn" onclick="downloadIcal(${idx})">Agenda (.ics)</button>`;
+    const accrocheHtml=ev.accroche?`<div class="accroche"><div class="accroche-icon">🏢</div><div><div class="accroche-label">IDÉE PLAN DE COM' EMPLOYEUR</div><div class="accroche-txt">${ev.accroche}</div></div></div>`:'';
+    return `<div class="${cls}"><div class="card-top">
+      <div class="card-header"><div class="card-title">${ev.t}</div><div class="card-date">${fmt(ev.d,ev.de)}</div></div>
+      <div class="card-sub">${ev.subtitle||''}</div>
+      <div class="card-loc">📍 ${ev.lieu||''}</div>
+      <div class="tags-row">${tagsHtml}${unconfBadge}${todBadge}</div>
+      ${progHtml}
+      <div class="card-actions">${inscHtml}${siteHtml}${mapHtml}${gcal}${ical}</div>
+    </div>${accrocheHtml}</div>`;
+  }).join('');
+}
+
+const colorMap={hdf:'#3ECDC5',fr:'#004A4F',intl:'#7B61FF'};
+const LNG_MIN=-10,LNG_MAX=18,LAT_MIN=36,LAT_MAX=57,VW=680,VH=420;
+function project(lat,lng){
+  if(lng>50)return{x:620,y:385};
+  return{x:((lng-LNG_MIN)/(LNG_MAX-LNG_MIN))*VW,y:VH-((lat-LAT_MIN)/(LAT_MAX-LAT_MIN))*VH};
+}
+function renderMap(){
+  const evs=fullFilter().filter(ev=>ev.lat);
+  const container=document.getElementById('mapDots');
+  const tt=document.getElementById('mapTooltip');
+  container.innerHTML='';
   evs.forEach(ev=>{
-    const d=new Date(ev.d);
-    const k=d.getFullYear()+'-'+String(d.getMonth()).padStart(2,'0');
-    if(!map[k])map[k]={label:months[d.getMonth()]+' '+d.getFullYear(),evs:[]};
-    map[k].evs.push(ev);
-  });
-  return Object.values(map);
-}
-
-function renderAll(){
-  const q=document.getElementById('q').value.toLowerCase();
-  const tag=document.getElementById('tagSel').value;
-  let evs=EVENTS_RAW.filter(ev=>{
-    if(view==='upcoming')return !isPast(ev);
-    if(view==='past')return isPast(ev);
-    return true;
-  }).filter(ev=>{
-    if(tag&&!ev.tags.includes(tag))return false;
-    if(q&&!ev.t.toLowerCase().includes(q)&&!ev.subtitle.toLowerCase().includes(q)&&!ev.lieu.toLowerCase().includes(q))return false;
-    return true;
-  }).sort((a,b)=>new Date(a.d)-new Date(b.d));
-
-  if(evs.length===0){
-    document.getElementById('list').innerHTML=`<p style="color:#888;text-align:center;padding:2rem;font-family:'Asap',sans-serif">Aucun événement trouvé.</p>`;
-    return;
-  }
-
-  const groups=groupByMonth(evs);
-  let html='';
-  groups.forEach(g=>{
-    html+=`<div style="margin-bottom:0.25rem;margin-top:1.25rem"><p style="font-size:12px;font-weight:600;color:#3ECDC5;text-transform:uppercase;letter-spacing:0.08em;font-family:'Asap',sans-serif">${g.label}</p></div>`;
-    g.evs.forEach((ev,i)=>{
-      const idx=EVENTS_RAW.indexOf(ev);
-      const past=isPast(ev);
-      const today=isToday(ev);
-      const tags=ev.tags.map(t=>`<span style="background:#E6F9F8;color:#004A4F;font-size:11px;padding:2px 8px;border-radius:20px;font-family:'Asap',sans-serif">${t}</span>`).join(' ');
-      const badge=ev.unconf?`<span style="background:#FFF3E0;color:#E65100;font-size:11px;padding:2px 8px;border-radius:20px;font-family:'Asap',sans-serif">Date à confirmer</span>`:'';
-      const todayBadge=today?`<span style="background:#3ECDC5;color:#fff;font-size:11px;padding:2px 8px;border-radius:20px;font-family:'Asap',sans-serif">En cours</span>`:'';
-      const hl=ev.highlight?`border-left:3px solid #3ECDC5;`:'border-left:3px solid transparent;';
-      const op=past?'opacity:0.6;':'';
-      html+=`<div data-idx="${idx}" style="background:#fff;border-radius:12px;padding:0.75rem 1rem;margin-bottom:8px;cursor:pointer;border:0.5px solid #e0d9d2;${hl}${op}">
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
-          <div style="flex:1">
-            <p style="font-size:15px;font-weight:500;color:#004A4F;margin-bottom:2px;font-family:'Asap',sans-serif">${ev.t}</p>
-            <p style="font-size:12px;color:#3ECDC5;margin-bottom:6px;font-family:'Asap',sans-serif">${ev.subtitle}</p>
-            <div style="display:flex;flex-wrap:wrap;gap:4px">${tags} ${badge} ${todayBadge}</div>
-          </div>
-          <div style="text-align:right;min-width:90px">
-            <p style="font-size:12px;color:#888;font-family:'Asap',sans-serif">${fmt(ev.d,ev.de)}</p>
-            <p style="font-size:11px;color:#aaa;font-family:'Asap',sans-serif">${ev.lieu?ev.lieu.split(',')[0]:''}</p>
-          </div>
-        </div>
-      </div>`;
+    const {x,y}=project(ev.lat,ev.lng);
+    const color=ev.unconf?'#bbb':colorMap[ev.zone]||'#004A4F';
+    const dot=document.createElement('div');
+    dot.style.cssText=`position:absolute;left:${(x/VW*100).toFixed(2)}%;top:${(y/VH*100).toFixed(2)}%;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;background:${color};border:2px solid #fff;cursor:pointer;pointer-events:auto;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .15s`;
+    dot.addEventListener('mouseenter',()=>{
+      dot.style.transform='translate(-50%,-50%) scale(1.5)';
+      const badge=ev.unconf?`<div style="font-size:10px;padding:2px 7px;border-radius:10px;background:#FFF3E0;color:#E65100;display:inline-block;margin-top:4px">Date à confirmer</div>`:'';
+      const lien=ev.url?`<div style="margin-top:7px"><a href="${ev.url}" target="_blank" style="font-size:11px;color:#004A4F;border:1px solid #e0d9d2;padding:3px 8px;border-radius:6px;text-decoration:none">Site ↗</a></div>`:'';
+      tt.innerHTML=`<div class="tt-title">${ev.t}</div><div class="tt-sub">${ev.subtitle}</div><div class="tt-info">📅 ${fmt(ev.d,ev.de)}</div><div class="tt-info">📍 ${ev.lieu}</div>${badge}${lien}`;
+      tt.style.display='block';
     });
+    dot.addEventListener('mousemove',e=>{
+      const wr=container.parentElement.getBoundingClientRect();
+      let left=e.clientX-wr.left+12,top=e.clientY-wr.top+12;
+      if(left+250>wr.width)left=e.clientX-wr.left-250;
+      tt.style.left=left+'px';tt.style.top=top+'px';
+    });
+    dot.addEventListener('mouseleave',()=>{dot.style.transform='translate(-50%,-50%) scale(1)';tt.style.display='none';});
+    dot.addEventListener('click',()=>{if(ev.url)window.open(ev.url,'_blank');});
+    container.appendChild(dot);
   });
-  document.getElementById('list').innerHTML=html;
-  document.querySelectorAll('[data-idx]').forEach(el=>{
-    el.addEventListener('click',()=>openModal(parseInt(el.dataset.idx)));
-  });
+  if(evs.some(e=>e.lng>50)){
+    const lbl=document.createElement('div');
+    lbl.style.cssText='position:absolute;left:85%;top:88%;font-size:10px;color:#7B61FF;font-weight:500;pointer-events:none;white-space:nowrap;font-family:Asap,sans-serif';
+    lbl.textContent='🇯🇵 Velo-city';
+    container.appendChild(lbl);
+  }
 }
 
-renderAll();
+renderTagBar();
+rebuildMonthSelect();
+renderList();
 </script>
 </div></body></html>
